@@ -1,0 +1,12 @@
+{
+ "id": "EOS-L3-LC-MEDIA-QUEST",
+ "code": "EOS_L3_LC",
+ "title": "Media Quest",
+ "short": "Gamified Level 3 Language & Communication EOS",
+ "subject": "Language & Communication",
+ "level": "L3",
+ "version": "1.0.0",
+ "guideName": "Maya",
+ "narration": "narration.js",
+ "voiceover": { "clips": "vo/<clip id>.mp3; a line with no clip uses the browser voice" }
+}
