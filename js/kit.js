@@ -95,12 +95,16 @@
      learner has already started with a tap.                                        */
   var clip = new Audio(), job = null, missing = {}, voice = null, STUCK = 8000;
   clip.preload = 'auto';
+  /* fallback voice for Maya: always a female English voice, Indian English first */
   function pickVoice() {
     var vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(function (v) { return /^en/i.test(v.lang); });
-    var pref = [/en.IN/i, /Google UK English Female/i, /(Libby|Sonia|Aria|Jenny|Zira)/i, /Samantha|Karen/i, /en.GB/i];
-    for (var i = 0; i < pref.length; i++) for (var j = 0; j < vs.length; j++) if (pref[i].test(vs[j].name) || pref[i].test(vs[j].lang)) return vs[j];
-    return vs[0] || null;
+    var male = /\b(male|man|ravi|prabhat|david|mark|george|guy|ryan|james|daniel|thomas|alex|fred|tom|aaron|arthur|oliver|rishi)\b/i;
+    var pref = [/(Neerja|Heera|Kalpana|Swara|Veena|Lekha)/i, /Google UK English Female/i, /(Libby|Sonia|Aria|Jenny|Zira|Hazel|Susan|Natasha|Clara|Emma|Ava|Michelle)/i, /(Samantha|Karen|Moira|Tessa|Fiona|Victoria|Female)/i];
+    for (var i = 0; i < pref.length; i++) for (var j = 0; j < vs.length; j++) if (pref[i].test(vs[j].name) && !/\bmale\b/i.test(vs[j].name)) return vs[j];
+    var notMale = vs.filter(function (v) { return !male.test(v.name); });
+    return notMale[0] || vs[0] || null;
   }
+  if (window.speechSynthesis) speechSynthesis.onvoiceschanged = function () { voice = null; };
   function finish(j) {
     if (job !== j) return;
     clearInterval(j.timer); job = null; bgmSetVol(BGM_VOL);
@@ -130,7 +134,7 @@
     if (muted) return;
     var u = new SpeechSynthesisUtterance(j.text);
     voice = voice || pickVoice(); if (voice) { u.voice = voice; u.lang = voice.lang; }
-    u.rate = .96; u.pitch = 1.08;
+    u.rate = .96; u.pitch = 1.12;
     u.onend = function () { if (!j.hushed) finish(j); };
     u.onerror = function () { if (!j.on) finish(j); };   // a question still has its clock
     speechSynthesis.speak(u);
